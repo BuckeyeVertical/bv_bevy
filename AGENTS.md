@@ -20,6 +20,8 @@ Run from the repo root, each as a background process, PX4 first:
    needed to test changes under `gazebo/`.
 2. Bevy: `cargo run --release -- <world>`, with the same world.
 
+On Windows, `.\px4.ps1` replaces `./px4.sh`; a change to one belongs in both.
+
 `cargo run --release -- --help` lists the worlds and their options.
 `cargo run --release -- <world> --screenshot <png>` renders a world without PX4 and
 exits.

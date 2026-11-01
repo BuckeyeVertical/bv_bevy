@@ -2,6 +2,7 @@
 
 Each world takes two terminals from the `bv_bevy` directory: PX4 + Gazebo (the drone)
 and Bevy (the world and the drone's camera). Start PX4 in terminal 1 first, then Bevy in terminal 2.
+On Windows, use `.\px4.ps1` in place of `./px4.sh`.
 
 `--prebuilt` runs the team's published simulator image, downloading it the first time and
 whenever it changes. To run an image built from your own `gazebo/` changes instead, build it
@@ -70,7 +71,8 @@ cargo run --release -- satellite_map
 PX4 sends MAVLink to this machine on UDP 14540, so MAVSDK connects with
 `udpin://0.0.0.0:14540`, and can reconnect on every run without restarting the simulator.
 QGroundControl uses PX4's ground-station link on UDP 18570. Bevy serves the drone camera
-on TCP 7002.
+on TCP 7002. If Windows asks whether to allow a MAVLink client through the firewall, click
+**Allow**, or it will never see the drone.
 
 ## Other options
 

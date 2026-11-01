@@ -1,0 +1,15 @@
+* text=auto
+
+# Copied into the Linux container, where CRLF line endings break bash and
+# git apply. Keep them LF on every checkout, including Windows.
+*.sh text eol=lf
+gazebo/Dockerfile text eol=lf
+gazebo/config/*.json text eol=lf
+gazebo/px4/server.config text eol=lf
+gazebo/px4/*.patch text eol=lf
+
+*.ps1 text eol=crlf
+
+*.glb binary
+*.jpg binary
+*.ktx2 binary
