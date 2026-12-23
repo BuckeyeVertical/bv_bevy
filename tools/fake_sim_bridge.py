@@ -20,6 +20,7 @@ class Config:
     north_m: float
     radius_m: float
     altitude_m: float
+    still: bool = False
 
 
 class FakeSimBridge:
@@ -40,7 +41,7 @@ class FakeSimBridge:
                 try:
                     with connection, connection.makefile("wb") as stream:
                         self._stream(stream)
-                except (BrokenPipeError, ConnectionResetError):
+                except ConnectionError:
                     print("Consumer disconnected")
 
     def _stream(self, stream: BinaryIO) -> None:
@@ -50,11 +51,13 @@ class FakeSimBridge:
         next_send = time.monotonic()
 
         while True:
-            angle = sequence * period_s * 0.5
+            # --still holds the pose at the start of the circle.
+            angle = 0.0 if self.config.still else sequence * period_s * 0.5
+            bob_m = 0.0 if self.config.still else 0.5 * math.sin(angle * 2.0)
             position = [
                 self.config.east_m + self.config.radius_m * math.cos(angle),
                 self.config.north_m + self.config.radius_m * math.sin(angle),
-                self.config.altitude_m + 0.5 * math.sin(angle * 2.0),
+                self.config.altitude_m + bob_m,
             ]
             orientation = [0.0, 0.0, math.sin(angle / 2.0), math.cos(angle / 2.0)]
             camera_orientation = [0.0, math.sqrt(0.5), 0.0, math.sqrt(0.5)]
@@ -97,6 +100,11 @@ def parse_args() -> Config:
     parser.add_argument("--north-m", type=float, default=0.0)
     parser.add_argument("--radius-m", type=float, default=4.0)
     parser.add_argument("--altitude-m", type=float, default=2.0)
+    parser.add_argument(
+        "--still",
+        action="store_true",
+        help="hold one pose instead of circling and bobbing",
+    )
     args = parser.parse_args()
 
     if args.rate_hz <= 0.0:
@@ -110,6 +118,7 @@ def parse_args() -> Config:
         north_m=args.north_m,
         radius_m=args.radius_m,
         altitude_m=args.altitude_m,
+        still=args.still,
     )
 
 

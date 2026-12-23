@@ -73,8 +73,14 @@ impl Plugin for ForestPlugin {
             )
             .add_systems(OnEnter(WorldLoad::Ready), spawn_world);
         if let Some(tour) = self.tour.clone().map(preview::PreviewTour::new) {
-            app.insert_resource(tour)
-                .add_systems(Update, preview::run_tour.run_if(in_state(WorldLoad::Ready)));
+            // After Update, so the debug camera's follow mode cannot move the
+            // camera once the tour has placed it.
+            app.insert_resource(tour).add_systems(
+                PostUpdate,
+                preview::run_tour
+                    .before(bevy::transform::TransformSystems::Propagate)
+                    .run_if(in_state(WorldLoad::Ready)),
+            );
         }
     }
 }

@@ -54,6 +54,9 @@ fn viewpoints() -> Vec<(&'static str, Vec3, Vec3)> {
         ("08_drone_50m_horizon", Vec3::new(-10.0, 50.0, 0.0), Vec3::new(300.0, 25.0, 40.0)),
         ("09_drone_8m_yard", Vec3::new(10.0, 8.0, 32.0), Vec3::new(40.0, 0.0, 62.0)),
         ("10_ground_forest_floor", Vec3::new(-128.0, 1.6, -40.0), Vec3::new(-150.0, 2.0, -60.0)),
+        // The drone on the pad, when a bridge reports it there
+        // (`tools/fake_sim_bridge.py --still --radius-m 0 --altitude-m -0.013`).
+        ("11_drone_closeup", Vec3::new(1.3, 0.55, 1.1), Vec3::new(0.0, 0.12, 0.0)),
     ]
 }
 
