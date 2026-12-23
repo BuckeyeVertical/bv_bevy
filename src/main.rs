@@ -28,7 +28,7 @@ fn main() -> AppExit {
     let mut app = App::new();
     app.add_plugins(DefaultPlugins)
         .add_plugins((camera, frames, sim))
-        .add_plugins((WorldPlugin(cli.world), DebugCameraPlugin, VehiclePlugin));
+        .add_plugins((WorldPlugin(cli.world), DebugCameraPlugin, VehiclePlugin(cli.drone)));
     if let Some(path) = cli.screenshot {
         app.add_plugins(CapturePlugin { path });
     }

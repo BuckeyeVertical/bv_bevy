@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
+use crate::vehicle::DroneModel;
 use crate::worlds::WorldChoice;
 
 #[derive(Parser, Debug)]
@@ -15,6 +16,10 @@ use crate::worlds::WorldChoice;
 pub struct Cli {
     #[command(subcommand)]
     pub world: WorldChoice,
+
+    /// Drone model to draw.
+    #[arg(long, global = true, value_enum, default_value_t)]
+    pub drone: DroneModel,
 
     /// Save a screenshot once the world has loaded, then exit.
     #[arg(long, global = true, value_name = "PNG")]
@@ -109,6 +114,13 @@ mod tests {
         let cli = Cli::try_parse_from(["bv_bevy", "satellite_map", "--lat", "36.1", "--lon", "-96.2"]).unwrap();
         let home = cli.world.px4_home();
         assert_eq!((home.latitude, home.longitude), (36.1, -96.2));
+    }
+
+    #[test]
+    fn drone_model_is_switchable() {
+        let drone = |args: &[&str]| Cli::try_parse_from(args).unwrap().drone;
+        assert_eq!(drone(&["bv_bevy", "forest"]), DroneModel::Presentable);
+        assert_eq!(drone(&["bv_bevy", "forest", "--drone", "cad"]), DroneModel::Cad);
     }
 
     #[test]
