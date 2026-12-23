@@ -65,6 +65,8 @@ pub struct SiteConfig {
 #[derive(Clone, Debug)]
 pub struct ScanTarget {
     pub name: &'static str,
+    /// What a detector calls it.
+    pub label: &'static str,
     pub asset: &'static str,
     /// Offset from the launch pad / PX4 home, metres north and east.
     pub north: f32,
@@ -206,6 +208,7 @@ impl ForestConfig {
                 scan_targets: vec![
                     ScanTarget {
                         name: "mannequin",
+                        label: "person",
                         asset: "models/polo_shirt_mannequin_optimized.glb",
                         north: 18.0,
                         east: 14.0,
@@ -216,6 +219,7 @@ impl ForestConfig {
                     },
                     ScanTarget {
                         name: "tent",
+                        label: "tent",
                         asset: "models/Tent_optimized.glb",
                         north: 36.0,
                         east: 34.0,

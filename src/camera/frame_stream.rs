@@ -13,7 +13,7 @@ use bevy::prelude::*;
 use image::{ExtendedColorType, codecs::jpeg::JpegEncoder};
 use serde::Serialize;
 
-use super::{CameraFrame, CameraFrameReady};
+use super::{CameraFrame, CameraFrameReady, TargetBox};
 
 const DEFAULT_BIND_ADDRESS: &str = "127.0.0.1:7002";
 const BIND_ADDRESS_ENV: &str = "BV_CAMERA_BIND";
@@ -232,6 +232,7 @@ struct FrameHeader<'a> {
     cy: f32,
     width: u32,
     height: u32,
+    targets: &'a [TargetBox],
     encoding: &'static str,
     data_length: usize,
 }
@@ -421,6 +422,7 @@ fn serialize_frame(frame: &CameraFrame, jpeg: &[u8]) -> io::Result<Vec<u8>> {
         cy: frame.intrinsics.cy,
         width: frame.width,
         height: frame.height,
+        targets: &frame.targets,
         encoding: "jpeg",
         data_length: jpeg.len(),
     };
@@ -461,6 +463,7 @@ mod tests {
             },
             width: 2,
             height: 1,
+            targets: vec![TargetBox { label: "person", edges: [0.0, 0.0, 1.5, 1.0] }],
             rgba8: Arc::from([255, 0, 0, 255, 0, 255, 0, 255]),
         }
     }
@@ -529,6 +532,10 @@ mod tests {
         assert_eq!(header["fy"], 1.0);
         assert_eq!(header["cx"], 1.0);
         assert_eq!(header["cy"], 0.5);
+        assert_eq!(
+            header["targets"],
+            serde_json::json!([{"label": "person", "box": [0.0, 0.0, 1.5, 1.0]}])
+        );
         assert_eq!(header["data_length"], jpeg.len());
         assert_eq!(&payload[newline + 1..], jpeg);
     }

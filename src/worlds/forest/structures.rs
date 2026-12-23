@@ -21,6 +21,7 @@ use super::{
     scatter::Rng,
     vegetation::{lod_range, SpawnBatches},
 };
+use crate::camera::Target;
 
 struct Placer<'a> {
     layout: &'a SiteLayout,
@@ -57,6 +58,7 @@ pub fn spawn_scan_targets(commands: &mut Commands, config: &ForestConfig, asset_
         let scene = asset_server.load(GltfAssetLabel::Scene(0).from_asset(target.asset));
         commands.spawn((
             Name::new(format!("Scan target: {}", target.name)),
+            Target(target.label),
             WorldAssetRoot(scene),
             Transform::from_xyz(-target.north, target.ground_clearance, -target.east)
                 .with_rotation(Quat::from_rotation_y(target.heading) * Quat::from_rotation_x(target.tilt)),

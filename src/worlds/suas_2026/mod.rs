@@ -7,7 +7,7 @@ use bevy::{camera::visibility::RenderLayers, math::Affine2, prelude::*};
 
 use super::DebugCameraStart;
 use super::shared::{DaylightPlugin, load_repeating_texture};
-use crate::camera::WORLD_DEBUG_RENDER_LAYER;
+use crate::camera::{Target, WORLD_DEBUG_RENDER_LAYER};
 
 mod layout;
 
@@ -338,6 +338,7 @@ fn spawn_targets(commands: &mut Commands, asset_server: &AssetServer) {
 
     commands.spawn((
         Name::new("SUAS target: mannequin"),
+        Target("person"),
         WorldAssetRoot(mannequin),
         Transform::from_xyz(mannequin_position.x, 0.19, mannequin_position.y)
             .with_rotation(Quat::from_rotation_y(0.45) * Quat::from_rotation_x(-FRAC_PI_2))
@@ -345,6 +346,7 @@ fn spawn_targets(commands: &mut Commands, asset_server: &AssetServer) {
     ));
     commands.spawn((
         Name::new("SUAS target: tent"),
+        Target("tent"),
         WorldAssetRoot(tent),
         Transform::from_xyz(tent_position.x, 0.0, tent_position.y)
             .with_rotation(Quat::from_rotation_y(1.35))

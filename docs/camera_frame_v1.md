@@ -23,6 +23,7 @@ begins immediately after that payload.
   "cy": 480.0,
   "width": 1280,
   "height": 960,
+  "targets": [{"label": "person", "box": [612.4, 455.1, 641.0, 470.8]}],
   "encoding": "jpeg",
   "data_length": 184205
 }
@@ -43,6 +44,10 @@ begins immediately after that payload.
   `cx`, and `cy` values used to render the frame. Legacy v1 frames may omit the
   complete group. Focal lengths are in pixels.
 - `width` and `height` describe the decoded image dimensions.
+- `targets` lists the world's targets in view, each with the name a detector
+  would give it and the left, top, right and bottom of its box in pixels, cut to
+  the frame. It ignores anything standing in front of a target. Legacy v1 frames
+  omit it.
 - Version 1 supports `jpeg` encoding.
 - Sequence gaps are expected. Delivery is live and latest-only, not a durable
   frame log.

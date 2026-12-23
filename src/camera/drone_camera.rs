@@ -10,6 +10,7 @@ use bevy::{
     },
 };
 
+use super::targets::{TargetBox, Targets};
 use crate::sim::{AppliedSimState, ONBOARD_CAMERA_ID, SimEntity, SimUpdateSet};
 
 const COPY_BYTES_PER_ROW_ALIGNMENT: usize = 256;
@@ -28,6 +29,7 @@ pub struct CameraFrame {
     pub intrinsics: PinholeIntrinsics,
     pub width: u32,
     pub height: u32,
+    pub targets: Vec<TargetBox>,
     pub rgba8: Arc<[u8]>,
 }
 
@@ -196,6 +198,7 @@ struct PendingCapture {
     intrinsics: PinholeIntrinsics,
     width: u32,
     height: u32,
+    targets: Vec<TargetBox>,
 }
 
 fn spawn_onboard_camera(
@@ -249,9 +252,11 @@ fn queue_camera_capture(
     applied: Res<AppliedSimState>,
     config: Res<CameraCaptureConfig>,
     target: Res<DroneRenderTarget>,
-    camera: Single<&Camera, With<OnboardCamera>>,
+    camera: Single<(&Camera, &Transform), With<OnboardCamera>>,
+    targets: Targets,
     mut state: ResMut<CaptureState>,
 ) {
+    let (camera, transform) = camera.into_inner();
     if !applied.is_changed()
         || !camera.is_active
         || state.pending.is_some()
@@ -268,6 +273,8 @@ fn queue_camera_capture(
         return;
     };
 
+    let intrinsics = config.0.intrinsics();
+    let targets = targets.in_view(&GlobalTransform::from(*transform), &intrinsics);
     let pending = commands
         .spawn((
             Readback::texture(target.0.clone()),
@@ -276,9 +283,10 @@ fn queue_camera_capture(
                 sim_stream_id: sim_stream_id.to_owned(),
                 sim_sequence,
                 sim_time_ns,
-                intrinsics: config.0.intrinsics(),
+                intrinsics,
                 width: config.0.width,
                 height: config.0.height,
+                targets,
             },
         ))
         .id();
@@ -316,6 +324,7 @@ fn complete_camera_capture(
         intrinsics: metadata.intrinsics,
         width: metadata.width,
         height: metadata.height,
+        targets: metadata.targets.clone(),
         rgba8: Arc::from(rgba8),
     }));
     commands.entity(event.entity).despawn();
